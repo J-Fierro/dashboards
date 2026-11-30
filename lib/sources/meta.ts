@@ -27,8 +27,10 @@ async function graph<T>(path: string, params: Record<string, string>): Promise<T
   const url = new URL(`${base()}/${path}`);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   url.searchParams.set("access_token", token);
-  // Cache identical requests for 5 minutes to stay well inside rate limits.
-  const res = await fetch(url, { next: { revalidate: 300 } });
+  // No caching: every page load asks Meta again and nothing is kept on the server.
+  // If Meta ever rate-limits (error code 17 or 80004), add a short in-memory cache
+  // and update the privacy notes in the README.
+  const res = await fetch(url, { cache: "no-store" });
   const body = await res.json();
   if (!res.ok || body.error) {
     throw new Error(`Meta API ${path}: ${body.error?.message ?? res.statusText}`);

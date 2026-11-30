@@ -26,7 +26,8 @@ export async function readLeadSheet(sheet: LeadSheet): Promise<{ values: string[
   }
   const { token } = await client.getAccessToken();
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheet.spreadsheetId}/values/${encodeURIComponent(sheet.range)}`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, next: { revalidate: 300 } });
+  // The sheet holds leads' personal data, so it's never written to Next's data cache.
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
   if (!res.ok) {
     throw new Error(`Google Sheets ${sheet.spreadsheetId}: ${res.status}. Is the sheet shared with ${process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL}?`);
   }
