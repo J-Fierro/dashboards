@@ -15,13 +15,16 @@ export function normalizeAdName(name: string) {
 const findCol = (header: string[], names: string[]) =>
   header.findIndex((h) => names.includes(h.trim().toLowerCase()));
 
-/** Accepts "2026-11-08 09:42:17", "2026-11-08" and "08.11.2026 ..." */
+/** Accepts "2026-11-08 09:42:17", "2026-11-08", "08.11.2026 ..." and US "11/24/26 12:57 PM" */
 function toIsoDay(value: string): string | null {
   const v = value.trim();
   let m = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (m) return `${m[1]}-${m[2]}-${m[3]}`;
   m = v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
   if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  // US style from Sheets' own date formatting: "11/24/26 12:57 PM", "11/24/2026"
+  m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})\b/);
+  if (m) return `${m[3].length === 2 ? "20" + m[3] : m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
   return null;
 }
 
