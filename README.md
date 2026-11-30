@@ -68,6 +68,7 @@ After login, a signed HTTP-only cookie keeps the browser logged in. It is renewe
 
 What clients are told about the dashboard depends on these, so keep them true when changing code or hosting:
 
+- **Servers in Frankfurt.** `vercel.json` pins the server-side code to Vercel's `fra1` region (Frankfurt). Without it, Vercel defaults to Washington, D.C.
 - **The browser only talks to the dashboard.** A `Content-Security-Policy` header (`next.config.ts`) blocks images, fonts, requests and frames from any other site.
 - **Ad thumbnails are proxied.** The ad table links to `/<client>/thumb`, which fetches the image from Meta's CDN server-side (`lib/thumbs.ts`). Viewers' IP addresses never reach Meta. The links are HMAC-signed, so the route only fetches URLs the server itself put on the page.
 - **Meta data isn't stored.** Every page load queries the Marketing API with `cache: "no-store"`. Lead sheets are read the same way, since they contain personal data. If Meta starts rate-limiting (error code 17 or 80004), add a short in-memory cache and update this section and what clients were told.
