@@ -4,6 +4,7 @@ import { toMetrics } from "./metrics";
 import { readLeadSheet } from "./sheets";
 import { getAds, getGroup } from "./sources";
 import { countTermine } from "./termine";
+import { thumbPath } from "./thumbs";
 import type { AdRow, DateRange, GroupRow, TermineResult } from "./types";
 
 async function termineFor(group: GroupConfig, range: DateRange, ads: { id: string; name: string }[]): Promise<TermineResult | null> {
@@ -31,7 +32,8 @@ export async function getGroupDetail(client: ClientConfig, group: GroupConfig, r
     id: ad.id,
     name: ad.name,
     status: ad.status,
-    thumbnailUrl: ad.thumbnailUrl,
+    // Same-origin link: the browser never loads anything from Meta's CDN itself.
+    thumbnailUrl: ad.thumbnailUrl ? thumbPath(client.slug, ad.thumbnailUrl) : null,
     metrics: toMetrics(ad.insights, client.leadActionType),
     termine: termine?.byAd.get(ad.id) ?? 0,
   }));

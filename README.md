@@ -35,7 +35,7 @@ The export has no link-click column, so the script derives link clicks from CTR 
 2. In Vercel, set `DATA_SOURCE=meta` and redeploy.
 3. Each client needs `adAccountId` in `config/clients.ts`, and each group a hardcoded `metaId` (ad set or campaign ID). Never match by name: Meta allows several ad sets with the same name.
 
-Leads are counted from one action type per client (`leadActionType`, default `onsite_conversion.lead_grouped` = Instant Form leads, which is what Ads Manager shows as "Results"). The API code is in `lib/sources/meta.ts`. Requests are cached for 5 minutes.
+Leads are counted from one action type per client (`leadActionType`, default `onsite_conversion.lead_grouped` = Instant Form leads, which is what Ads Manager shows as "Results"). The API code is in `lib/sources/meta.ts`. Requests aren't cached: every page load asks Meta again (see Privacy).
 
 ### Lead sheets
 
@@ -64,6 +64,16 @@ After login, a signed HTTP-only cookie keeps the browser logged in. It is renewe
 
 `SESSION_SECRET` (optional) is mixed into the cookie signature. Changing it logs everyone out.
 
+## Privacy
+
+What clients are told about the dashboard depends on these, so keep them true when changing code or hosting:
+
+- **The browser only talks to the dashboard.** A `Content-Security-Policy` header (`next.config.ts`) blocks images, fonts, requests and frames from any other site.
+- **Ad thumbnails are proxied.** The ad table links to `/<client>/thumb`, which fetches the image from Meta's CDN server-side (`lib/thumbs.ts`). Viewers' IP addresses never reach Meta. The links are HMAC-signed, so the route only fetches URLs the server itself put on the page.
+- **Meta data isn't stored.** Every page load queries the Marketing API with `cache: "no-store"`. Lead sheets are read the same way, since they contain personal data. If Meta starts rate-limiting (error code 17 or 80004), add a short in-memory cache and update this section and what clients were told.
+- **No tracking.** No analytics or third-party scripts. The only cookie is the HTTP-only login cookie. Fonts are bundled (`@fontsource-variable/inter`), so there's no Google Fonts request.
+- **Access logs belong to the hosting.** The app logs nothing about visitors itself. The server's access logs (IP and time of each request) must be deleted after at most 7 days: on Vercel Hobby/Pro they're kept for 1 hour / 1 day, on our own server set Docker log rotation and the proxy's access log retention accordingly.
+
 ## Adding a client
 
 Add an entry to `config/clients.ts` and a `PASSWORD_<SLUG>` variable in Vercel. Each group is one row on the overview: a Meta campaign (`level: "campaign"`) or a single ad set (`level: "adset"`), optionally with its own lead sheet.
@@ -76,8 +86,10 @@ lib/sources/            mock.ts (CSV JSON) and meta.ts (live API), same output s
 lib/metrics.ts          Meta insights -> normalized metrics
 lib/termine.ts          Termine counting and ad matching (Ad-ID, name fallback)
 lib/sheets.ts           Google Sheets reader
+lib/thumbs.ts           signed same-origin links for ad thumbnails
 lib/dashboard.ts        combines everything per page
 app/[client]/           overview
 app/[client]/[group]/   campaign drill-down with ad table
+app/[client]/thumb/     thumbnail proxy (Meta CDN -> browser)
 scripts/csv-to-mock.mjs Ads Manager CSV -> mock JSON
 ```
