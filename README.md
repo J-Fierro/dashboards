@@ -58,6 +58,7 @@ Setup per client in `config/clients.ts` (`analytics`):
 - `propertyId`: GA4 property ID (Analytics → Admin → Property details). While empty, test data from `mockFile` is shown.
 - `landingPath`: path of the landing page. Views = `page_view` on it; bookings = the booking event in visits that started on it.
 - `events.bookingClick` / `events.booking`: event names set up in Google Tag Manager (default `termin_klick`, `termin_gebucht`).
+- `bookingPath` (optional): thank-you page the booking event fires on. Bookings are then counted on that page; without it, bookings in visits that started on the landing page. If the booking tool is on another domain, add it to GA4's unwanted referrals so bookings keep their ad.
 
 Access: the same service account as for the lead sheets (`GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`) needs the **Viewer** role on the GA4 property, and the **Google Analytics Data API** must be enabled in its Google Cloud project.
 

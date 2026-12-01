@@ -30,6 +30,11 @@ export interface AnalyticsConfig {
   landingPath: string;
   /** Event names as set up in Google Tag Manager. */
   events: { bookingClick: string; booking: string };
+  /**
+   * Path of the thank-you page the booking event fires on. If set, bookings are
+   * counted there; otherwise bookings in visits that started on the landing page.
+   */
+  bookingPath?: string;
   /** Test data in data/mock, used until propertyId is set. */
   mockFile: string;
 }
@@ -85,7 +90,8 @@ export const clients: ClientConfig[] = [
     analytics: {
       propertyId: "", // fill in once the service account has Viewer access
       landingPath: "/mathe-plus-knobelstunde/", // https://talentegarten.at/mathe-plus-knobelstunde/
-      events: { bookingClick: "termin_klick", booking: "termin_gebucht" }, // placeholders until set up in Tag Manager
+      events: { bookingClick: "termin_klick", booking: "termin_gebucht" }, // GTM-5WDDDPM
+      bookingPath: "/danke-mathe-plus-knobelstunde/", // eTermin redirects here after a booking
       mockFile: "talentegarten-analytics.json",
     },
     groups: [
