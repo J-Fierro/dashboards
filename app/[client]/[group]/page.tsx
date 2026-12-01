@@ -10,7 +10,7 @@ import { Footer, KpiCard, Panel } from "@/components/ui";
 import { getGroupDetail } from "@/lib/dashboard";
 import { resolveRange } from "@/lib/dates";
 import { fmtDec, fmtEur, fmtInt, fmtPct } from "@/lib/format";
-import { fixedRange } from "@/lib/sources";
+import { fixedRange, sourceMode } from "@/lib/sources";
 
 export const dynamic = "force-dynamic";
 
@@ -41,15 +41,16 @@ export default async function GroupPage({ params, searchParams }: Props) {
 
   // Funnel continues in Google Analytics instead of a lead sheet.
   if (client.analytics) {
+    const metaMock = sourceMode(client) === "mock";
     const gaSource = analytics?.source ?? null;
     return (
       <>
         <Header subtitle={`P8 · ${client.name} · ${row.label}`} range={range} rangeLocked={!!fixed} />
         <main className="mx-auto max-w-[1440px] space-y-5 px-6 py-6 lg:px-10">
           {back}
-          <AnalyticsGroup row={row} ads={ads} mock={!!fixed} gaSource={gaSource} />
+          <AnalyticsGroup row={row} ads={ads} mock={metaMock} gaSource={gaSource} />
         </main>
-        <Footer subtitle={`${client.name} · ${row.label}`} source={analyticsSourceLabel(!!fixed, gaSource)} />
+        <Footer subtitle={`${client.name} · ${row.label}`} source={analyticsSourceLabel(metaMock, gaSource)} />
       </>
     );
   }

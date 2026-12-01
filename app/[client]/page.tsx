@@ -10,7 +10,7 @@ import { getOverview } from "@/lib/dashboard";
 import { resolveRange } from "@/lib/dates";
 import { fmtEur, fmtInt, fmtPct } from "@/lib/format";
 import { emptyMetrics } from "@/lib/metrics";
-import { fixedRange } from "@/lib/sources";
+import { fixedRange, sourceMode } from "@/lib/sources";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +36,7 @@ export default async function ClientOverview({ params, searchParams }: Props) {
 
   // Funnel continues in Google Analytics instead of a lead sheet.
   if (client.analytics) {
+    const metaMock = sourceMode(client) === "mock";
     return (
       <>
         <Header subtitle={subtitle} range={range} rangeLocked={!!fixed} />
@@ -45,12 +46,12 @@ export default async function ClientOverview({ params, searchParams }: Props) {
             rows={rows}
             totals={{ ...emptyMetrics(), ...totals }}
             unassigned={gaUnassigned}
-            mock={!!fixed}
+            mock={metaMock}
             gaSource={analyticsSource}
             qs={qs}
           />
         </main>
-        <Footer subtitle={client.name} source={analyticsSourceLabel(!!fixed, analyticsSource)} />
+        <Footer subtitle={client.name} source={analyticsSourceLabel(metaMock, analyticsSource)} />
       </>
     );
   }

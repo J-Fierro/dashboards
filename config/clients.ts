@@ -88,7 +88,7 @@ export const clients: ClientConfig[] = [
     mock: true, // no campaign yet: test data until the first campaign runs
     noCache: true, // client wants nothing stored, not even cached totals
     analytics: {
-      propertyId: "", // fill in once the service account has Viewer access
+      propertyId: "388704973", // www.talentegarten.at - GA4 (G-MTNLWR7TDP)
       landingPath: "/mathe-plus-knobelstunde/", // https://talentegarten.at/mathe-plus-knobelstunde/
       events: { bookingClick: "termin_klick", booking: "termin_gebucht" }, // GTM-5WDDDPM
       bookingPath: "/danke-mathe-plus-knobelstunde/", // eTermin redirects here after a booking
