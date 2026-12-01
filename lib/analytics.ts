@@ -47,7 +47,9 @@ export function buildRequests(cfg: AnalyticsConfig, range: DateRange) {
     views: [exact("eventName", "page_view"), beginsWith("pagePath", cfg.landingPath)],
     // The booking button only exists on the landing page.
     bookingClicks: [exact("eventName", cfg.events.bookingClick), beginsWith("pagePath", cfg.landingPath)],
-    // Bookings in visits that started on the landing page; other bookings on the site are left out.
+    // Bookings in visits that started on the landing page; other bookings are left out.
+    // Bookings happen on eTermin (another domain), so this needs GA4 cross-domain
+    // measurement for talentegarten.at + etermin.net, or the visit restarts there.
     bookings: [exact("eventName", cfg.events.booking), beginsWith("landingPage", cfg.landingPath)],
   };
   return STEPS.map((step) => ({

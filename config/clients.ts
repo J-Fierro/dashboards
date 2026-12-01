@@ -78,14 +78,14 @@ export const clients: ClientConfig[] = [
   {
     slug: "talentegarten",
     name: "Talentegarten",
-    adAccountId: "act_TODO", // fill in: Talentegarten ad account ID
+    adAccountId: "act_1791764195234586", // Talentegarten ad account
     mockFile: "talentegarten.json",
     mock: true, // no campaign yet: test data until the first campaign runs
     noCache: true, // client wants nothing stored, not even cached totals
     analytics: {
       propertyId: "", // fill in once the service account has Viewer access
-      landingPath: "/TODO/", // fill in: path of the landing page
-      events: { bookingClick: "termin_klick", booking: "termin_gebucht" },
+      landingPath: "/mathe-plus-knobelstunde/", // https://talentegarten.at/mathe-plus-knobelstunde/
+      events: { bookingClick: "termin_klick", booking: "termin_gebucht" }, // placeholders until set up in Tag Manager
       mockFile: "talentegarten-analytics.json",
     },
     groups: [
