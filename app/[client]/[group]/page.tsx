@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getClient, getGroup } from "@/config/clients";
 import { AdTable } from "@/components/AdTable";
+import { AnalyticsGroup, analyticsSourceLabel } from "@/components/AnalyticsViews";
 import { ConversionPath } from "@/components/ConversionPath";
 import { Header } from "@/components/Header";
 import { SourceBadges, sourceLabel } from "@/components/SourceBadges";
@@ -27,19 +28,37 @@ export default async function GroupPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const fixed = fixedRange(client);
   const range = fixed ?? resolveRange(sp);
-  const { row, ads, termine } = await getGroupDetail(client, group, range);
+  const { row, ads, termine, analytics } = await getGroupDetail(client, group, range);
   const m = row.metrics;
   const qs = new URLSearchParams(sp).toString();
   const costPerTermin = row.termine ? m.spend / row.termine : null;
   const terminRate = row.termine != null && m.leads > 0 ? (row.termine / m.leads) * 100 : null;
+  const back = (
+    <Link href={`/${client.slug}${qs ? `?${qs}` : ""}`} className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+      ← Zurück zur Übersicht
+    </Link>
+  );
+
+  // Funnel continues in Google Analytics instead of a lead sheet.
+  if (client.analytics) {
+    const gaSource = analytics?.source ?? null;
+    return (
+      <>
+        <Header subtitle={`P8 · ${client.name} · ${row.label}`} range={range} rangeLocked={!!fixed} />
+        <main className="mx-auto max-w-[1440px] space-y-5 px-6 py-6 lg:px-10">
+          {back}
+          <AnalyticsGroup row={row} ads={ads} mock={!!fixed} gaSource={gaSource} />
+        </main>
+        <Footer subtitle={`${client.name} · ${row.label}`} source={analyticsSourceLabel(!!fixed, gaSource)} />
+      </>
+    );
+  }
 
   return (
     <>
       <Header subtitle={`P8 · ${client.name} · ${row.label}`} range={range} rangeLocked={!!fixed} />
       <main className="mx-auto max-w-[1440px] space-y-5 px-6 py-6 lg:px-10">
-        <Link href={`/${client.slug}${qs ? `?${qs}` : ""}`} className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
-          ← Zurück zur Übersicht
-        </Link>
+        {back}
 
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <KpiCard

@@ -1,0 +1,89 @@
+{
+  "_note": "TESTDATEN: erfundene Zahlen für Talentegarten, bis die erste Kampagne läuft. Gleiches Format wie die Ads-Manager-Mocks.",
+  "date_start": "2026-11-01",
+  "date_stop": "2026-11-30",
+  "adsets": [
+    {
+      "id": "900000000000000010",
+      "name": "Spots – Landingpage (Test)",
+      "effective_status": "ACTIVE",
+      "daily_budget": "2000",
+      "lifetime_budget": null,
+      "insights": {
+        "date_start": "2026-11-01",
+        "date_stop": "2026-11-30",
+        "spend": "600.00",
+        "impressions": "47310",
+        "reach": "24300",
+        "frequency": "1.946914",
+        "cpm": "12.682308",
+        "inline_link_click_ctr": "1.204819",
+        "inline_link_clicks": "570",
+        "actions": [],
+        "cost_per_action_type": []
+      }
+    }
+  ],
+  "ads": [
+    {
+      "id": "900000000000000011",
+      "name": "Spot_Interview",
+      "adset_id": "900000000000000010",
+      "effective_status": "ACTIVE",
+      "thumbnail_url": null,
+      "insights": {
+        "date_start": "2026-11-01",
+        "date_stop": "2026-11-30",
+        "spend": "262.40",
+        "impressions": "21030",
+        "reach": "12480",
+        "frequency": "1.685096",
+        "cpm": "12.477413",
+        "inline_link_click_ctr": "1.369472",
+        "inline_link_clicks": "288",
+        "actions": [],
+        "cost_per_action_type": []
+      }
+    },
+    {
+      "id": "900000000000000012",
+      "name": "Spot_Kurz_01",
+      "adset_id": "900000000000000010",
+      "effective_status": "ACTIVE",
+      "thumbnail_url": null,
+      "insights": {
+        "date_start": "2026-11-01",
+        "date_stop": "2026-11-30",
+        "spend": "189.75",
+        "impressions": "14520",
+        "reach": "9110",
+        "frequency": "1.593853",
+        "cpm": "13.068182",
+        "inline_link_click_ctr": "1.122590",
+        "inline_link_clicks": "163",
+        "actions": [],
+        "cost_per_action_type": []
+      }
+    },
+    {
+      "id": "900000000000000013",
+      "name": "Spot_Kurz_02",
+      "adset_id": "900000000000000010",
+      "effective_status": "ACTIVE",
+      "thumbnail_url": null,
+      "insights": {
+        "date_start": "2026-11-01",
+        "date_stop": "2026-11-30",
+        "spend": "147.85",
+        "impressions": "11760",
+        "reach": "7940",
+        "frequency": "1.481108",
+        "cpm": "12.572279",
+        "inline_link_click_ctr": "1.011905",
+        "inline_link_clicks": "119",
+        "actions": [],
+        "cost_per_action_type": []
+      }
+    }
+  ]
+}

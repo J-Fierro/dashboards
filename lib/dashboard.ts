@@ -1,10 +1,11 @@
 import "server-only";
 import type { ClientConfig, GroupConfig } from "@/config/clients";
+import { addCounts, emptyCounts, getAnalytics } from "./analytics";
 import { toMetrics } from "./metrics";
 import { readLeadSheet } from "./sheets";
 import { getAds, getGroup } from "./sources";
 import { countTermine } from "./termine";
-import type { AdRow, DateRange, GroupRow, TermineResult } from "./types";
+import type { AdRow, DateRange, FunnelCounts, GroupRow, TermineResult } from "./types";
 
 async function termineFor(group: GroupConfig, range: DateRange, ads: { id: string; name: string }[]): Promise<TermineResult | null> {
   if (!group.leadSheet) return null;
@@ -13,8 +14,13 @@ async function termineFor(group: GroupConfig, range: DateRange, ads: { id: strin
 }
 
 export async function getGroupDetail(client: ClientConfig, group: GroupConfig, range: DateRange) {
-  const [data, ads] = await Promise.all([getGroup(client, group, range), getAds(client, group, range)]);
+  const [data, ads, analytics] = await Promise.all([
+    getGroup(client, group, range),
+    getAds(client, group, range),
+    client.analytics ? getAnalytics(client.analytics, range.since, range.until) : null,
+  ]);
   const termine = await termineFor(group, range, ads);
+  const gaFor = (adId: string) => (analytics ? (analytics.byAd.get(adId) ?? emptyCounts()) : null);
 
   const row: GroupRow = {
     slug: group.slug,
@@ -25,6 +31,8 @@ export async function getGroupDetail(client: ClientConfig, group: GroupConfig, r
     metrics: toMetrics(data.insights, client.leadActionType),
     termine: termine?.total ?? null,
     purchases: termine?.purchases ?? null,
+    // A group's Analytics numbers are the sum of its ads (matched via utm_content).
+    ga: analytics ? ads.map((a) => gaFor(a.id)!).reduce(addCounts, emptyCounts()) : null,
   };
 
   const adRows: AdRow[] = ads.map((ad) => ({
@@ -34,9 +42,10 @@ export async function getGroupDetail(client: ClientConfig, group: GroupConfig, r
     thumbnailUrl: ad.thumbnailUrl,
     metrics: toMetrics(ad.insights, client.leadActionType),
     termine: termine?.byAd.get(ad.id) ?? 0,
+    ga: gaFor(ad.id),
   }));
 
-  return { row, ads: adRows, termine };
+  return { row, ads: adRows, termine, analytics };
 }
 
 export async function getOverview(client: ClientConfig, range: DateRange) {
@@ -68,6 +77,14 @@ export async function getOverview(client: ClientConfig, range: DateRange) {
     purchases: hasPurchases ? sum((r) => r.purchases ?? 0) : null,
   };
 
+  // Analytics totals include visits without utm_content, which no group can claim.
+  const analytics = details[0]?.analytics ?? null;
+  const ga: FunnelCounts | null = analytics?.total ?? null;
+  const assigned = rows.reduce((acc, r) => (r.ga ? addCounts(acc, r.ga) : acc), emptyCounts());
+  const gaUnassigned: FunnelCounts | null = ga
+    ? { views: ga.views - assigned.views, bookingClicks: ga.bookingClicks - assigned.bookingClicks, bookings: ga.bookings - assigned.bookings }
+    : null;
+
   const termineSource = details.find((d) => d.termine)?.termine?.source ?? "none";
-  return { rows, totals, termineSource };
+  return { rows, totals: { ...totals, ga }, gaUnassigned, termineSource, analyticsSource: analytics?.source ?? null };
 }

@@ -19,14 +19,35 @@ export interface GroupConfig {
   leadSheet?: LeadSheet;
 }
 
+/**
+ * Funnel steps read from Google Analytics 4 instead of a lead sheet.
+ * Only totals per ad are read; no personal data.
+ */
+export interface AnalyticsConfig {
+  /** GA4 property ID (a number, Analytics → Admin → Property details). Empty = test data. */
+  propertyId: string;
+  /** Path of the landing page, e.g. "/hochbegabung/". Views and bookings are counted for it. */
+  landingPath: string;
+  /** Event names as set up in Google Tag Manager. */
+  events: { bookingClick: string; booking: string };
+  /** Test data in data/mock, used until propertyId is set. */
+  mockFile: string;
+}
+
 export interface ClientConfig {
   slug: string;
   name: string;
   adAccountId: string;
-  /** Mock file in data/mock, used when DATA_SOURCE=mock. */
+  /** Mock file in data/mock, used when DATA_SOURCE=mock or `mock` is true. */
   mockFile: string;
+  /** Always use the mock file for Meta, e.g. before the first campaign exists. */
+  mock?: boolean;
+  /** Don't cache API responses (they are otherwise kept for 5 minutes). */
+  noCache?: boolean;
   /** Meta action type counted as a lead. Falls back to common lead types. */
   leadActionType?: string;
+  /** Read views, booking clicks and bookings from Google Analytics. */
+  analytics?: AnalyticsConfig;
   groups: GroupConfig[];
 }
 
@@ -51,6 +72,28 @@ export const clients: ClientConfig[] = [
           range: "Tabellenblatt1!A:M",
           fixture: "mister-marketing-leads.json",
         },
+      },
+    ],
+  },
+  {
+    slug: "talentegarten",
+    name: "Talentegarten",
+    adAccountId: "act_TODO", // fill in: Talentegarten ad account ID
+    mockFile: "talentegarten.json",
+    mock: true, // no campaign yet: test data until the first campaign runs
+    noCache: true, // client wants nothing stored, not even cached totals
+    analytics: {
+      propertyId: "", // fill in once the service account has Viewer access
+      landingPath: "/TODO/", // fill in: path of the landing page
+      events: { bookingClick: "termin_klick", booking: "termin_gebucht" },
+      mockFile: "talentegarten-analytics.json",
+    },
+    groups: [
+      {
+        slug: "spots",
+        label: "Spots",
+        level: "adset",
+        metaId: "900000000000000010", // test ad set; replace with the real ad set or campaign ID
       },
     ],
   },

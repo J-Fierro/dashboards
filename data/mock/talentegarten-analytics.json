@@ -1,0 +1,25 @@
+{
+  "_note": "TESTDATEN: erfundene Analytics-Zahlen. 12 Aufrufe und 2 Termin-Klicks ohne Anzeigen-Zuordnung (kein utm_content).",
+  "total": {
+    "views": 401,
+    "bookingClicks": 70,
+    "bookings": 9
+  },
+  "byAd": {
+    "900000000000000011": {
+      "views": 209,
+      "bookingClicks": 41,
+      "bookings": 6
+    },
+    "900000000000000012": {
+      "views": 106,
+      "bookingClicks": 18,
+      "bookings": 2
+    },
+    "900000000000000013": {
+      "views": 74,
+      "bookingClicks": 9,
+      "bookings": 1
+    }
+  }
+}

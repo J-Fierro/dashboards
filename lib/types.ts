@@ -40,6 +40,15 @@ export interface GroupRow {
   metrics: Metrics;
   termine: number | null;
   purchases: number | null;
+  /** Google Analytics funnel, for clients set up with Analytics. */
+  ga: FunnelCounts | null;
+}
+
+/** Funnel steps from Google Analytics. */
+export interface FunnelCounts {
+  views: number; // landing page views
+  bookingClicks: number;
+  bookings: number;
 }
 
 export interface AdRow {
@@ -49,6 +58,7 @@ export interface AdRow {
   thumbnailUrl: string | null;
   metrics: Metrics;
   termine: number;
+  ga: FunnelCounts | null;
 }
 
 export interface DateRange {

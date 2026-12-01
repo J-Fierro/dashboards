@@ -2,23 +2,44 @@
 
 import { useMemo, useState } from "react";
 import { fmtDec, fmtEur, fmtInt, fmtPct } from "@/lib/format";
-import type { AdRow, Metrics } from "@/lib/types";
+import type { AdRow, FunnelCounts, Metrics } from "@/lib/types";
 import { Status, Th } from "./ui";
 
-type Key = "name" | "leads" | "costPerLead" | "termine" | "terminRate" | "spend" | "reach" | "frequency" | "linkCtr" | "linkClicks";
+type Key =
+  | "name" | "leads" | "costPerLead" | "termine" | "terminRate" | "spend" | "reach" | "frequency" | "linkCtr" | "linkClicks"
+  | "impressions" | "views" | "bookingClicks" | "bookings" | "bookingRate" | "costPerBooking";
+
+/** What a column reads from: an ad row or the total row. */
+type RowData = { metrics: Metrics; termine: number | null; ga: FunnelCounts | null };
+type Col = { key: Key; label: string; sub: string; get: (r: RowData) => number | null; fmt: (v: number | null) => string };
 
 const rate = (t: number | null, l: number) => (t != null && l > 0 ? (t / l) * 100 : null);
+const per = (spend: number, n: number | null | undefined) => (n ? spend / n : null);
 
-const COLS: { key: Key; label: string; sub: string; get: (m: Metrics, t: number | null) => number | null; fmt: (v: number | null) => string }[] = [
-  { key: "leads", label: "Leads", sub: "", get: (m) => m.leads, fmt: fmtInt },
-  { key: "costPerLead", label: "Kosten / Ergebnis", sub: "€ pro Lead", get: (m) => m.costPerLead, fmt: fmtEur },
-  { key: "termine", label: "Termine", sub: "Terminbuchungen", get: (_, t) => t, fmt: fmtInt },
-  { key: "terminRate", label: "Terminquote", sub: "Termine / Leads", get: (m, t) => rate(t, m.leads), fmt: fmtPct },
-  { key: "spend", label: "Ausgegeben", sub: "€ im Zeitraum", get: (m) => m.spend, fmt: fmtEur },
-  { key: "reach", label: "Reichweite", sub: "Personen", get: (m) => m.reach, fmt: fmtInt },
-  { key: "frequency", label: "Frequenz", sub: "Ø pro Person", get: (m) => m.frequency, fmt: fmtDec },
-  { key: "linkCtr", label: "CTR (Link)", sub: "Link-Klick-Rate", get: (m) => m.linkCtr, fmt: fmtPct },
-  { key: "linkClicks", label: "Link-Klicks", sub: "", get: (m) => m.linkClicks, fmt: fmtInt },
+// Lead funnel: Meta leads + Termine from the lead sheet.
+const LEAD_COLS: Col[] = [
+  { key: "leads", label: "Leads", sub: "", get: (r) => r.metrics.leads, fmt: fmtInt },
+  { key: "costPerLead", label: "Kosten / Ergebnis", sub: "€ pro Lead", get: (r) => r.metrics.costPerLead, fmt: fmtEur },
+  { key: "termine", label: "Termine", sub: "Terminbuchungen", get: (r) => r.termine, fmt: fmtInt },
+  { key: "terminRate", label: "Terminquote", sub: "Termine / Leads", get: (r) => rate(r.termine, r.metrics.leads), fmt: fmtPct },
+  { key: "spend", label: "Ausgegeben", sub: "€ im Zeitraum", get: (r) => r.metrics.spend, fmt: fmtEur },
+  { key: "reach", label: "Reichweite", sub: "Personen", get: (r) => r.metrics.reach, fmt: fmtInt },
+  { key: "frequency", label: "Frequenz", sub: "Ø pro Person", get: (r) => r.metrics.frequency, fmt: fmtDec },
+  { key: "linkCtr", label: "CTR (Link)", sub: "Link-Klick-Rate", get: (r) => r.metrics.linkCtr, fmt: fmtPct },
+  { key: "linkClicks", label: "Link-Klicks", sub: "", get: (r) => r.metrics.linkClicks, fmt: fmtInt },
+];
+
+// Analytics funnel: Meta up to the click, Google Analytics from the landing page on.
+const ANALYTICS_COLS: Col[] = [
+  { key: "spend", label: "Ausgegeben", sub: "€ im Zeitraum", get: (r) => r.metrics.spend, fmt: fmtEur },
+  { key: "impressions", label: "Impressionen", sub: "", get: (r) => r.metrics.impressions, fmt: fmtInt },
+  { key: "linkClicks", label: "Link-Klicks", sub: "", get: (r) => r.metrics.linkClicks, fmt: fmtInt },
+  { key: "linkCtr", label: "CTR (Link)", sub: "Link-Klick-Rate", get: (r) => r.metrics.linkCtr, fmt: fmtPct },
+  { key: "views", label: "Aufrufe", sub: "Landingpage", get: (r) => r.ga?.views ?? null, fmt: fmtInt },
+  { key: "bookingClicks", label: "Termin-Klicks", sub: "Buchungsbutton", get: (r) => r.ga?.bookingClicks ?? null, fmt: fmtInt },
+  { key: "bookings", label: "Buchungen", sub: "abgeschlossen", get: (r) => r.ga?.bookings ?? null, fmt: fmtInt },
+  { key: "bookingRate", label: "Buchungsquote", sub: "Buchungen / Aufrufe", get: (r) => rate(r.ga?.bookings ?? null, r.ga?.views ?? 0), fmt: fmtPct },
+  { key: "costPerBooking", label: "Kosten / Buchung", sub: "€ pro Buchung", get: (r) => per(r.metrics.spend, r.ga?.bookings), fmt: fmtEur },
 ];
 
 function Thumb({ name, url }: { name: string; url: string | null }) {
@@ -33,12 +54,25 @@ function Thumb({ name, url }: { name: string; url: string | null }) {
   );
 }
 
-export function AdTable({ ads, total, totalTermine }: { ads: AdRow[]; total: Metrics; totalTermine: number | null }) {
-  const [sort, setSort] = useState<{ key: Key; dir: 1 | -1 }>({ key: "leads", dir: -1 });
+export function AdTable({
+  ads,
+  total,
+  totalTermine,
+  totalGa = null,
+  variant = "leads",
+}: {
+  ads: AdRow[];
+  total: Metrics;
+  totalTermine: number | null;
+  totalGa?: FunnelCounts | null;
+  variant?: "leads" | "analytics";
+}) {
+  const COLS = variant === "analytics" ? ANALYTICS_COLS : LEAD_COLS;
+  const [sort, setSort] = useState<{ key: Key; dir: 1 | -1 }>({ key: variant === "analytics" ? "bookings" : "leads", dir: -1 });
 
   const sorted = useMemo(() => {
     const col = COLS.find((c) => c.key === sort.key);
-    const val = (r: AdRow) => (sort.key === "name" ? r.name : col ? col.get(r.metrics, r.termine) : null);
+    const val = (r: AdRow) => (sort.key === "name" ? r.name : col ? col.get(r) : null);
     return [...ads].sort((a, b) => {
       const x = val(a);
       const y = val(b);
@@ -46,7 +80,7 @@ export function AdTable({ ads, total, totalTermine }: { ads: AdRow[]; total: Met
       if (y == null) return -1;
       return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
     });
-  }, [ads, sort]);
+  }, [ads, sort, COLS]);
 
   const click = (key: Key) => setSort((s) => ({ key, dir: s.key === key ? (s.dir === 1 ? -1 : 1) : key === "name" ? 1 : -1 }));
   // Active column shows its direction; the others a faint ↕ so they read as clickable.
@@ -81,7 +115,7 @@ export function AdTable({ ads, total, totalTermine }: { ads: AdRow[]; total: Met
                 </div>
               </td>
               {COLS.map((c) => (
-                <td key={c.key} className="whitespace-nowrap px-3 py-3 text-right">{c.fmt(c.get(ad.metrics, ad.termine))}</td>
+                <td key={c.key} className="whitespace-nowrap px-3 py-3 text-right">{c.fmt(c.get(ad))}</td>
               ))}
             </tr>
           ))}
@@ -90,7 +124,7 @@ export function AdTable({ ads, total, totalTermine }: { ads: AdRow[]; total: Met
           <tr>
             <td className="px-3 py-4 font-semibold">GESAMT</td>
             {COLS.map((c) => (
-              <td key={c.key} className="whitespace-nowrap px-3 py-4 text-right font-semibold">{c.fmt(c.get(total, totalTermine))}</td>
+              <td key={c.key} className="whitespace-nowrap px-3 py-4 text-right font-semibold">{c.fmt(c.get({ metrics: total, termine: totalTermine, ga: totalGa }))}</td>
             ))}
           </tr>
         </tfoot>

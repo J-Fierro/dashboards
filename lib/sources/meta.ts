@@ -1,4 +1,4 @@
-// Live Meta Marketing API source: active when DATA_SOURCE=meta.
+// Live Meta Marketing API source: active when DATA_SOURCE=meta (and the client isn't set to mock).
 // Needs META_ACCESS_TOKEN with ads_read (user token for testing, System User token in production).
 import "server-only";
 import type { ClientConfig, GroupConfig } from "@/config/clients";
@@ -21,14 +21,14 @@ function base() {
   return `https://graph.facebook.com/${process.env.META_API_VERSION || "v27.0"}`;
 }
 
-async function graph<T>(path: string, params: Record<string, string>): Promise<T> {
+async function graph<T>(path: string, params: Record<string, string>, noCache = false): Promise<T> {
   const token = process.env.META_ACCESS_TOKEN;
   if (!token) throw new Error("META_ACCESS_TOKEN is not set");
   const url = new URL(`${base()}/${path}`);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   url.searchParams.set("access_token", token);
   // Cache identical requests for 5 minutes to stay well inside rate limits.
-  const res = await fetch(url, { next: { revalidate: 300 } });
+  const res = await fetch(url, noCache ? { cache: "no-store" } : { next: { revalidate: 300 } });
   const body = await res.json();
   if (!res.ok || body.error) {
     throw new Error(`Meta API ${path}: ${body.error?.message ?? res.statusText}`);
@@ -42,11 +42,11 @@ export async function getGroup(client: ClientConfig, group: GroupConfig, range: 
   const [obj, ins] = await Promise.all([
     graph<{ name: string; effective_status: string; daily_budget?: string }>(group.metaId, {
       fields: "name,effective_status,daily_budget",
-    }),
+    }, client.noCache),
     graph<{ data: MetaInsights[] }>(`${group.metaId}/insights`, {
       fields: INSIGHT_FIELDS,
       time_range: timeRange(range),
-    }),
+    }, client.noCache),
   ]);
   return {
     name: obj.name,
@@ -62,13 +62,14 @@ export async function getAds(client: ClientConfig, group: GroupConfig, range: Da
     graph<{ data: { id: string; name: string; effective_status: string; creative?: { thumbnail_url?: string } }[] }>(
       `${group.metaId}/ads`,
       { fields: "id,name,effective_status,creative{thumbnail_url}", limit: "200" },
+      client.noCache,
     ),
     graph<{ data: (MetaInsights & { ad_id: string })[] }>(`${group.metaId}/insights`, {
       level: "ad",
       fields: `ad_id,${INSIGHT_FIELDS}`,
       time_range: timeRange(range),
       limit: "200",
-    }),
+    }, client.noCache),
   ]);
   const byAd = new Map(ins.data.map((row) => [row.ad_id, row]));
   return ads.data.map((ad) => ({

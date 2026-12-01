@@ -2,10 +2,12 @@ import type { ClientConfig, GroupConfig } from "@/config/clients";
 import type { DateRange } from "../types";
 import type { AdData, GroupData } from "./types";
 import misterMarketing from "@/data/mock/mister-marketing.json";
+import talentegarten from "@/data/mock/talentegarten.json";
 
 // Static imports so Vercel bundles the files. Add new mock files here.
 const MOCKS: Record<string, MockFile> = {
   "mister-marketing.json": misterMarketing as MockFile,
+  "talentegarten.json": talentegarten as MockFile,
 };
 
 interface MockFile {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getClient, sheetUrl } from "@/config/clients";
+import { AnalyticsOverview, analyticsSourceLabel } from "@/components/AnalyticsViews";
 import { ConversionPath } from "@/components/ConversionPath";
 import { Header } from "@/components/Header";
 import { SourceBadges, sourceLabel } from "@/components/SourceBadges";
@@ -8,6 +9,7 @@ import { Footer, KpiCard, Panel, Status, Th } from "@/components/ui";
 import { getOverview } from "@/lib/dashboard";
 import { resolveRange } from "@/lib/dates";
 import { fmtEur, fmtInt, fmtPct } from "@/lib/format";
+import { emptyMetrics } from "@/lib/metrics";
 import { fixedRange } from "@/lib/sources";
 
 export const dynamic = "force-dynamic";
@@ -27,10 +29,31 @@ export default async function ClientOverview({ params, searchParams }: Props) {
   const sp = await searchParams;
   const fixed = fixedRange(client);
   const range = fixed ?? resolveRange(sp);
-  const { rows, totals, termineSource } = await getOverview(client, range);
+  const { rows, totals, termineSource, gaUnassigned, analyticsSource } = await getOverview(client, range);
   const qs = new URLSearchParams(sp).toString();
   const subtitle = `P8 · ${client.name}`;
   const n = rows.length;
+
+  // Funnel continues in Google Analytics instead of a lead sheet.
+  if (client.analytics) {
+    return (
+      <>
+        <Header subtitle={subtitle} range={range} rangeLocked={!!fixed} />
+        <main className="mx-auto max-w-[1440px] space-y-5 px-6 py-6 lg:px-10">
+          <AnalyticsOverview
+            client={client}
+            rows={rows}
+            totals={{ ...emptyMetrics(), ...totals }}
+            unassigned={gaUnassigned}
+            mock={!!fixed}
+            gaSource={analyticsSource}
+            qs={qs}
+          />
+        </main>
+        <Footer subtitle={client.name} source={analyticsSourceLabel(!!fixed, analyticsSource)} />
+      </>
+    );
+  }
 
   return (
     <>
