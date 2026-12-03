@@ -84,8 +84,7 @@ export const clients: ClientConfig[] = [
     slug: "talentegarten",
     name: "Talentegarten",
     adAccountId: "act_1791764195234586", // Talentegarten ad account
-    mockFile: "talentegarten.json",
-    mock: true, // no campaign yet: test data until the first campaign runs
+    mockFile: "talentegarten.json", // only for local tests with DATA_SOURCE=mock
     noCache: true, // client wants nothing stored, not even cached totals
     analytics: {
       propertyId: "388704973", // www.talentegarten.at - GA4 (G-MTNLWR7TDP)
@@ -96,10 +95,10 @@ export const clients: ClientConfig[] = [
     },
     groups: [
       {
-        slug: "spots",
-        label: "Spots",
-        level: "adset",
-        metaId: "900000000000000010", // test ad set; replace with the real ad set or campaign ID
+        slug: "schnupper-webinar",
+        label: "Schnupper-Webinar",
+        level: "campaign",
+        metaId: "120254250124030316", // Schnupper_Webinar_Dezember26-Jan27
       },
     ],
   },
