@@ -62,6 +62,8 @@ export async function getOverview(client: ClientConfig, range: DateRange) {
   const hasPurchases = rows.some((r) => r.purchases != null);
 
   // Reach and frequency are deduplicated per group, so they aren't summed.
+  // Only running groups count toward today's budget; a paused campaign keeps its old budget value.
+  const running = rows.filter((r) => r.status === "ACTIVE" && r.dailyBudget != null);
   const totals = {
     spend,
     leads,
@@ -70,7 +72,7 @@ export async function getOverview(client: ClientConfig, range: DateRange) {
     linkClicks,
     linkCtr: impressions > 0 ? (linkClicks / impressions) * 100 : 0,
     cpm: impressions > 0 ? (spend / impressions) * 1000 : 0,
-    dailyBudget: rows.some((r) => r.dailyBudget != null) ? sum((r) => r.dailyBudget ?? 0) : null,
+    dailyBudget: running.length ? running.reduce((acc, r) => acc + (r.dailyBudget ?? 0), 0) : null,
     termine: hasTermine ? termine : null,
     costPerTermin: hasTermine && termine > 0 ? spend / termine : null,
     terminRate: hasTermine && leads > 0 ? (termine / leads) * 100 : null,

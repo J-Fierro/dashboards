@@ -51,10 +51,26 @@ export async function getGroup(client: ClientConfig, group: GroupConfig, range: 
   return {
     name: obj.name,
     status: obj.effective_status,
-    // Campaigns without campaign budget optimization have no daily_budget.
-    dailyBudget: obj.daily_budget ? Number(obj.daily_budget) / 100 : null,
+    dailyBudget: obj.daily_budget
+      ? Number(obj.daily_budget) / 100
+      : group.level === "campaign"
+        ? await adSetBudgets(client, group.metaId)
+        : null,
     insights: ins.data[0],
   };
+}
+
+// Campaigns without campaign budget have their budget on the ad sets: sum the running ones.
+async function adSetBudgets(client: ClientConfig, campaignId: string): Promise<number | null> {
+  const res = await graph<{ data: { effective_status: string; daily_budget?: string }[] }>(
+    `${campaignId}/adsets`,
+    { fields: "effective_status,daily_budget", limit: "200" },
+    client.noCache,
+  );
+  const budgets = res.data
+    .filter((a) => a.effective_status === "ACTIVE" && a.daily_budget)
+    .map((a) => Number(a.daily_budget) / 100);
+  return budgets.length ? budgets.reduce((x, y) => x + y, 0) : null;
 }
 
 export async function getAds(client: ClientConfig, group: GroupConfig, range: DateRange): Promise<AdData[]> {

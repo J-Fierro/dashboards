@@ -96,9 +96,15 @@ export const clients: ClientConfig[] = [
     groups: [
       {
         slug: "schnupper-webinar",
-        label: "Schnupper-Webinar",
+        label: "Schnupper-Webinar – Test 1",
         level: "campaign",
-        metaId: "120254250124030316", // Schnupper_Webinar_Dezember26-Jan27
+        metaId: "120254250124030316", // Schnupper_Webinar_Dezember26-Jan27 (Sales, purchase goal; paused 09.12.2026)
+      },
+      {
+        slug: "schnupper-webinar-reels",
+        label: "Schnupper-Webinar – Reels",
+        level: "campaign",
+        metaId: "120254334869130316", // Traffic, landing page views, FB + IG Reels only (from 09.12.2026)
       },
     ],
   },
