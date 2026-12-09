@@ -102,9 +102,15 @@ export const clients: ClientConfig[] = [
       },
       {
         slug: "schnupper-webinar-reels",
-        label: "Schnupper-Webinar – Reels",
+        label: "Schnupper-Webinar – Reels Landingpage",
         level: "campaign",
         metaId: "120254334869130316", // Traffic, landing page views, FB + IG Reels only (from 09.12.2026)
+      },
+      {
+        slug: "schnupper-webinar-reels-buchung",
+        label: "Schnupper-Webinar – Reels direkt zur Buchung",
+        level: "campaign",
+        metaId: "120254336349720316", // copy of the Reels campaign, ads link straight to the booking section (from 09.12.2026)
       },
     ],
   },
