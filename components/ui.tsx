@@ -96,7 +96,6 @@ export function GroupHeader({ groups }: { groups: ColGroup[] }) {
 
 export const SOURCE_INFO = {
   ga: "Aus Google Analytics. Gezählt werden nur Besucher, die Cookies akzeptiert haben, deshalb liegen diese Zahlen unter den Link-Klicks aus Meta. Analytics meldet mit einigen Stunden Verzögerung.",
-  mixed: "Meta-Ausgaben geteilt durch die Buchungen aus Google Analytics.",
 };
 
 export function Footer({ subtitle, source }: { subtitle: string; source: string }) {
