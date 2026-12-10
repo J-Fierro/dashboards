@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { fmtDec, fmtEur, fmtInt, fmtPct } from "@/lib/format";
 import type { AdRow, FunnelCounts, Metrics } from "@/lib/types";
-import { Status, Th } from "./ui";
+import { type ColGroup, GroupHeader, SOURCE_INFO, Status, Th } from "./ui";
 
 type Key =
   | "name" | "leads" | "costPerLead" | "termine" | "terminRate" | "spend" | "reach" | "frequency" | "linkCtr" | "linkClicks"
@@ -40,6 +40,14 @@ const ANALYTICS_COLS: Col[] = [
   { key: "bookings", label: "Buchungen", sub: "abgeschlossen", get: (r) => r.ga?.bookings ?? null, fmt: fmtInt },
   { key: "bookingRate", label: "Buchungsquote", sub: "Buchungen / Aufrufe", get: (r) => rate(r.ga?.bookings ?? null, r.ga?.views ?? 0), fmt: fmtPct },
   { key: "costPerBooking", label: "Kosten / Buchung", sub: "€ pro Buchung", get: (r) => per(r.metrics.spend, r.ga?.bookings), fmt: fmtEur },
+];
+
+// Anzeige | Meta: 4 columns | Analytics: 4 columns | Kosten / Buchung
+const ANALYTICS_GROUPS: ColGroup[] = [
+  { span: 1 },
+  { span: 4, label: "Meta Ads" },
+  { span: 4, label: "Google Analytics", info: SOURCE_INFO.ga },
+  { span: 1, label: "Kombiniert", info: SOURCE_INFO.mixed, infoAlign: "right" },
 ];
 
 function Thumb({ name, url }: { name: string; url: string | null }) {
@@ -91,6 +99,7 @@ export function AdTable({
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead className="border-y border-line bg-page/60">
+          {variant === "analytics" && <GroupHeader groups={ANALYTICS_GROUPS} />}
           <tr>
             <Th label="Anzeige" align="left">
               <button onClick={() => click("name")} className="cursor-pointer uppercase hover:text-violet">Anzeige{arrow("name")}</button>

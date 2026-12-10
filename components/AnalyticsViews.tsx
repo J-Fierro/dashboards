@@ -7,7 +7,7 @@ import type { AdRow, FunnelCounts, GroupRow, Metrics } from "@/lib/types";
 import { AdTable } from "./AdTable";
 import { Funnel, type FunnelStep } from "./ConversionPath";
 import { SourceBadges } from "./SourceBadges";
-import { KpiCard, Panel, Status, Th } from "./ui";
+import { type ColGroup, GroupHeader, Info, KpiCard, Panel, SOURCE_INFO, Status, Th } from "./ui";
 
 type GaSource = "ga4" | "mock" | null;
 
@@ -57,13 +57,40 @@ function Kpis({ m, ga, dailyBudget, fourth }: { m: Metrics; ga: FunnelCounts | n
   );
 }
 
-function UnassignedNote({ counts }: { counts: FunnelCounts | null }) {
-  if (!counts || (counts.views <= 0 && counts.bookingClicks <= 0 && counts.bookings <= 0)) return null;
+const UNASSIGNED_INFO =
+  "Besuche aus Google Analytics, die keiner Anzeige zugeordnet werden konnten, weil der Link keine Anzeigen-Kennung (utm_content) enthielt: z. B. eigene Tests oder Besucher, die nicht über eine Anzeige kamen. Sie zählen im Gesamt mit, aber zu keiner Kampagne.";
+
+// Kampagne | Meta: Ausgegeben, Impressionen, Link-Klicks, CTR, Budget | Analytics: Aufrufe, Termin-Klicks, Buchungen | Kosten / Buchung
+const OVERVIEW_GROUPS: ColGroup[] = [
+  { span: 1 },
+  { span: 5, label: "Meta Ads" },
+  { span: 3, label: "Google Analytics", info: SOURCE_INFO.ga },
+  { span: 1, label: "Kombiniert", info: SOURCE_INFO.mixed, infoAlign: "right" },
+];
+
+function hasCounts(c: FunnelCounts | null): c is FunnelCounts {
+  return !!c && (c.views !== 0 || c.bookingClicks !== 0 || c.bookings !== 0);
+}
+
+function UnassignedRow({ counts }: { counts: FunnelCounts }) {
+  const none = <span className="text-muted">—</span>;
   return (
-    <p className="text-xs text-muted">
-      Nicht zugeordnet: {fmtInt(counts.views)} Aufrufe, {fmtInt(counts.bookingClicks)} Termin-Klicks und {fmtInt(counts.bookings)} Buchungen kamen
-      ohne Anzeigen-Kennung (utm_content). Sie sind im Conversion-Pfad oben enthalten, aber keiner Kampagne zugeordnet.
-    </p>
+    <tr className="border-b border-line bg-page/40 text-muted last:border-0">
+      <td className="px-3 py-3.5">
+        <div className="flex items-center gap-1.5 font-semibold text-ink/70">
+          Nicht zugeordnet
+          <Info text={UNASSIGNED_INFO} side="top" align="left" />
+        </div>
+        <div className="mt-0.5 text-xs">nur Google Analytics, keiner Kampagne zuzuordnen</div>
+      </td>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <td key={i} className="px-3 py-3.5 text-right">{none}</td>
+      ))}
+      <td className="px-3 py-3.5 text-right text-ink">{fmtInt(counts.views)}</td>
+      <td className="px-3 py-3.5 text-right text-ink">{fmtInt(counts.bookingClicks)}</td>
+      <td className="px-3 py-3.5 text-right text-ink">{fmtInt(counts.bookings)}</td>
+      <td className="px-3 py-3.5 text-right">{none}</td>
+    </tr>
   );
 }
 
@@ -101,17 +128,18 @@ export function AnalyticsOverview({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-y border-line bg-page/60">
+              <GroupHeader groups={OVERVIEW_GROUPS} />
               <tr>
                 <Th label="Kampagne" align="left" />
                 <Th label="Ausgegeben" sub="€ im Zeitraum" />
                 <Th label="Impressionen" />
                 <Th label="Link-Klicks" />
                 <Th label="CTR (Link)" sub="Link-Klick-Rate" />
+                <Th label="Budget" sub="€ täglich" />
                 <Th label="Aufrufe" sub="Landingpage" />
                 <Th label="Termin-Klicks" sub="Buchungsbutton" />
                 <Th label="Buchungen" sub="abgeschlossen" />
                 <Th label="Kosten / Buchung" sub="€ pro Buchung" />
-                <Th label="Budget" sub="€ täglich" />
               </tr>
             </thead>
             <tbody className="tabular">
@@ -130,13 +158,14 @@ export function AnalyticsOverview({
                   <td className="px-3 py-3.5 text-right">{fmtInt(r.metrics.impressions)}</td>
                   <td className="px-3 py-3.5 text-right">{fmtInt(r.metrics.linkClicks)}</td>
                   <td className="px-3 py-3.5 text-right">{fmtPct(r.metrics.linkCtr)}</td>
+                  <td className="px-3 py-3.5 text-right">{fmtEur(r.dailyBudget)}</td>
                   <td className="px-3 py-3.5 text-right">{fmtInt(r.ga?.views ?? null)}</td>
                   <td className="px-3 py-3.5 text-right">{fmtInt(r.ga?.bookingClicks ?? null)}</td>
                   <td className="px-3 py-3.5 text-right">{fmtInt(r.ga?.bookings ?? null)}</td>
                   <td className="px-3 py-3.5 text-right">{fmtEur(per(r.metrics.spend, r.ga?.bookings))}</td>
-                  <td className="px-3 py-3.5 text-right">{fmtEur(r.dailyBudget)}</td>
                 </tr>
               ))}
+              {hasCounts(unassigned) && <UnassignedRow counts={unassigned} />}
             </tbody>
             <tfoot className="tabular bg-ink text-white">
               <tr className="font-semibold">
@@ -145,17 +174,16 @@ export function AnalyticsOverview({
                 <td className="px-3 py-4 text-right">{fmtInt(totals.impressions)}</td>
                 <td className="px-3 py-4 text-right">{fmtInt(totals.linkClicks)}</td>
                 <td className="px-3 py-4 text-right">{fmtPct(totals.linkCtr)}</td>
+                <td className="px-3 py-4 text-right">{fmtEur(totals.dailyBudget)}</td>
                 <td className="px-3 py-4 text-right">{fmtInt(totals.ga?.views ?? null)}</td>
                 <td className="px-3 py-4 text-right">{fmtInt(totals.ga?.bookingClicks ?? null)}</td>
                 <td className="px-3 py-4 text-right">{fmtInt(totals.ga?.bookings ?? null)}</td>
                 <td className="px-3 py-4 text-right">{fmtEur(per(totals.spend, totals.ga?.bookings))}</td>
-                <td className="px-3 py-4 text-right">{fmtEur(totals.dailyBudget)}</td>
               </tr>
             </tfoot>
           </table>
         </div>
       </Panel>
-      <UnassignedNote counts={unassigned} />
     </>
   );
 }

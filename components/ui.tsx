@@ -54,6 +54,51 @@ export function Th({ label, sub, align = "right", children }: { label: string; s
   );
 }
 
+/** Small ⓘ that explains a number on hover, or on tap/focus on touch screens. */
+export function Info({ text, side = "bottom", align = "center" }: { text: string; side?: "top" | "bottom"; align?: "left" | "center" | "right" }) {
+  const pos = side === "bottom" ? "top-full mt-2" : "bottom-full mb-2";
+  const x = align === "left" ? "left-0" : align === "right" ? "right-0" : "left-1/2 -translate-x-1/2";
+  return (
+    <span tabIndex={0} aria-label={text} className="group relative inline-flex cursor-help align-middle outline-none">
+      <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5 text-muted transition-colors group-hover:text-violet group-focus:text-violet">
+        <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M8 7.2v4.3M8 4.7v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+      <span
+        role="tooltip"
+        className={`pointer-events-none absolute z-20 hidden w-64 whitespace-normal rounded-lg bg-ink px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-white shadow-lg group-hover:block group-focus:block ${pos} ${x}`}
+      >
+        {text}
+      </span>
+    </span>
+  );
+}
+
+/** Header row above the column titles that says which source each block of columns comes from. */
+export type ColGroup = { span: number; label?: string; info?: string; infoAlign?: "left" | "center" | "right" };
+
+export function GroupHeader({ groups }: { groups: ColGroup[] }) {
+  return (
+    <tr>
+      {groups.map((g, i) => (
+        <th key={i} colSpan={g.span} className="px-3 pt-3 font-normal">
+          {g.label && (
+            <div className="flex items-center justify-center gap-1.5 border-b border-line pb-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-violet">
+              {g.label}
+              {g.info && <Info text={g.info} align={g.infoAlign} />}
+            </div>
+          )}
+        </th>
+      ))}
+    </tr>
+  );
+}
+
+export const SOURCE_INFO = {
+  ga: "Aus Google Analytics. Gezählt werden nur Besucher, die Cookies akzeptiert haben, deshalb liegen diese Zahlen unter den Link-Klicks aus Meta. Analytics meldet mit einigen Stunden Verzögerung.",
+  mixed: "Meta-Ausgaben geteilt durch die Buchungen aus Google Analytics.",
+};
+
 export function Footer({ subtitle, source }: { subtitle: string; source: string }) {
   return (
     <footer className="py-8 text-center text-xs text-muted">
