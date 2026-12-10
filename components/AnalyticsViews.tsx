@@ -60,12 +60,12 @@ function Kpis({ m, ga, dailyBudget, fourth }: { m: Metrics; ga: FunnelCounts | n
 const UNASSIGNED_INFO =
   "Besuche aus Google Analytics, die keiner Anzeige zugeordnet werden konnten, weil der Link keine Anzeigen-Kennung (utm_content) enthielt: z. B. eigene Tests oder Besucher, die nicht über eine Anzeige kamen. Sie zählen im Gesamt mit, aber zu keiner Kampagne.";
 
-// Kampagne | Meta: Ausgegeben, Impressionen, Link-Klicks, CTR, Budget | Analytics: Aufrufe, Termin-Klicks, Buchungen | Kosten / Buchung (no label)
+// Kampagne | Meta: Ausgegeben, Impressionen, Link-Klicks, CTR, Budget | Analytics: Aufrufe, Termin-Klicks, Buchungen | Kosten / Buchung
 const OVERVIEW_GROUPS: ColGroup[] = [
   { span: 1 },
   { span: 5, label: "Meta Ads" },
   { span: 3, label: "Google Analytics", info: SOURCE_INFO.ga },
-  { span: 1 },
+  { span: 1, label: "Kombiniert", info: SOURCE_INFO.mixed, infoAlign: "right" },
 ];
 
 function hasCounts(c: FunnelCounts | null): c is FunnelCounts {

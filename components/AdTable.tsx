@@ -42,12 +42,12 @@ const ANALYTICS_COLS: Col[] = [
   { key: "costPerBooking", label: "Kosten / Buchung", sub: "€ pro Buchung", get: (r) => per(r.metrics.spend, r.ga?.bookings), fmt: fmtEur },
 ];
 
-// Anzeige | Meta: 4 columns | Analytics: 4 columns | Kosten / Buchung (no label)
+// Anzeige | Meta: 4 columns | Analytics: 4 columns | Kosten / Buchung
 const ANALYTICS_GROUPS: ColGroup[] = [
   { span: 1 },
   { span: 4, label: "Meta Ads" },
   { span: 4, label: "Google Analytics", info: SOURCE_INFO.ga },
-  { span: 1 },
+  { span: 1, label: "Kombiniert", info: SOURCE_INFO.mixed, infoAlign: "right" },
 ];
 
 function Thumb({ name, url }: { name: string; url: string | null }) {
